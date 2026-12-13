@@ -1,0 +1,22 @@
+name: CI
+# Thin caller — the CI logic (lint + build + test + coverage + security) lives in
+# s-b-repo/ci-automation, so improvements there apply here automatically.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    # The TLS tests run real ML-DSA-65 handshakes (X25519MLKEM768), so they need
+    # OpenSSL 3.5 — the shared workflow builds and pins it for us.
+    uses: s-b-repo/ci-automation/.github/workflows/_reuse-ci-python.yml@main
+    with:
+      openssl: '3.5'
+  cpp:
+    uses: s-b-repo/ci-automation/.github/workflows/_reuse-ci-cpp.yml@main
+  shell:
+    uses: s-b-repo/ci-automation/.github/workflows/_reuse-ci-shell.yml@main
