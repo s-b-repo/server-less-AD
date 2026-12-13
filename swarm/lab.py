@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import hmac
 import json
+import logging
 import os
 from pathlib import Path
 import secrets
@@ -20,6 +21,7 @@ USERS = ("alice", "bob", "manager")
 HANDBOOK = b"Swarm lab handbook. Read access is granted by the replicated ACL.\n"
 RELEASE = ("ad_ldap.py", "directory.py", "transport.py", "tls.cnf", "cli.py", "model.py", "node.py")
 GUEST = "/var/swarm"
+LOGGER = logging.getLogger("swarm-lab")
 
 
 class Lab:
@@ -85,8 +87,9 @@ class Lab:
                 value = predicate()
                 if value:
                     return value
-            except (ConnectionError, FileNotFoundError, TimeoutError, json.JSONDecodeError):
-                pass
+            except (ConnectionError, FileNotFoundError, TimeoutError, json.JSONDecodeError) as error:
+                # Guest not service-ready yet; this poll retries until timeout.
+                LOGGER.debug("Guest not ready: %s", error)
             time.sleep(0.6)
         raise RuntimeError(message)
 

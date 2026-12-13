@@ -293,7 +293,9 @@ class ConsolePeer(Peer):
         except (OSError, ValueError, subprocess.SubprocessError):
             LOGGER.error("The lab certificate could not be issued.")
             return DENIED
-        LOGGER.info("Issued lab sign-in certificate thumbprint %s", hashlib.sha1(der).hexdigest())
+        # Log-only fingerprint for correlating lab issuance evidence. The
+        # verifier pins the full certificate, never this digest.
+        LOGGER.info("Issued lab sign-in certificate thumbprint %s", hashlib.sha256(der).hexdigest())
         return {"ok": True, "certificate": base64.b64encode(der).decode("ascii")}
 
 

@@ -3,6 +3,7 @@
 import base64
 import errno
 import json
+import logging
 import os
 import pty
 import select
@@ -12,6 +13,7 @@ import time
 import tty
 
 LAB = "/var/swarm"
+LOGGER = logging.getLogger("swarm-lab-guest")
 
 
 def terminal(args, codes, timeout):
@@ -49,7 +51,8 @@ def terminal(args, codes, timeout):
             try:
                 os.kill(pid, signal.SIGKILL)
             except ProcessLookupError:
-                pass
+                # The child already exited on its own; still reap it below.
+                LOGGER.debug("Lab-guest child already exited.")
             os.waitpid(pid, 0)
 
 

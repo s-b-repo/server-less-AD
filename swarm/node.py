@@ -497,7 +497,10 @@ class Node:
                             reply = DENIED
                         write_frame(secured, reply)
         except RPC_ERRORS:
-            pass
+            # Connection-level failure (reset, truncated frame, TLS error). The
+            # peer is unauthenticated, so nothing is logged per-connection —
+            # an unauthenticated sender cannot fill or spoof the peer log.
+            LOGGER.debug("Peer connection failed.")
         finally:
             slots.release()
 
@@ -538,7 +541,7 @@ class Node:
                 request = read_frame(stream, timeout=4)
                 write_frame(stream, self.local_action(request, uid))
         except RPC_ERRORS:
-            pass
+            LOGGER.debug("Local control connection failed.")
         finally:
             seats.release()
 
@@ -559,7 +562,6 @@ class Node:
             listener = self.control_listener(control)
             threading.Thread(target=self.serve_local, args=(listener,), daemon=True).start()
         with listen_peer(self.record["ip"], self.record["port"]) as server, ThreadPoolExecutor(max_workers=20) as workers:
-            slots = threading.BoundedSemaphore(20)
             threading.Thread(target=self.monitor, daemon=True).start()
             LOGGER.info("Swarm peer %s ready on %s:%d", self.member, self.record["ip"], self.record["port"])
             while True:
