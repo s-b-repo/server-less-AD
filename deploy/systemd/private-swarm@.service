@@ -1,0 +1,44 @@
+[Unit]
+Description=Private identity swarm peer %i
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+Type=exec
+User=private-swarm
+Group=swarm-users
+UMask=0077
+StateDirectory=private-swarm/%i
+StateDirectoryMode=0700
+RuntimeDirectory=private-swarm-%i
+RuntimeDirectoryMode=0750
+EnvironmentFile=/etc/private-swarm/%i/release.env
+LoadCredentialEncrypted=replica.key:/etc/private-swarm/%i/replica.key.cred
+ExecStart=/usr/local/libexec/private-swarm/launch /opt/private-swarm/release /etc/private-swarm/anchor.pem ${SWARM_RELEASE_PIN} serve --node /var/lib/private-swarm/%i --enrollment /etc/private-swarm/%i/enrollment.json --member %i --control /run/private-swarm-%i/control.sock --state-key %d/replica.key
+Restart=on-failure
+RestartSec=10s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectClock=yes
+ProtectProc=invisible
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+TasksMax=192
+MemoryHigh=512M
+MemoryMax=768M
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

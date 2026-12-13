@@ -1,0 +1,15 @@
+config_diagnostics = 1
+openssl_conf = setup
+
+[setup]
+ssl_conf = tls
+
+[tls]
+system_default = required
+
+[required]
+MinProtocol = TLSv1.3
+MaxProtocol = TLSv1.3
+Groups = X25519MLKEM768
+SignatureAlgorithms = mldsa65
+Ciphersuites = TLS_AES_256_GCM_SHA384

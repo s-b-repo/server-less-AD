@@ -1,0 +1,60 @@
+#!/bin/sh
+# Install this bootstrap in a trusted location outside the release directory.
+set -eu
+PATH=/usr/bin:/bin
+export PATH
+umask 077
+
+if [ "$#" -lt 4 ]; then
+    echo "usage: launch RELEASE_DIR TRUSTED_PUBLIC_KEY RELEASE_MANIFEST_SHA256 COMMAND [ARGS...]" >&2
+    exit 2
+fi
+release=$(realpath "$1")
+anchor=$(realpath "$2")
+pin=$3
+shift 3
+cd "$release"
+
+fail() {
+    echo "Integrity check failed. Peer did not start." >&2
+    exit 1
+}
+[ "$(sha256sum release.sha256 | cut -d ' ' -f 1)" = "$pin" ] || fail
+key_type=$(env -i PATH="$PATH" OPENSSL_CONF=/dev/null openssl pkey -pubin \
+    -in "$anchor" -text_pub -noout | sed -n '1p')
+[ "$key_type" = "ML-DSA-65 Public-Key:" ] || fail
+env -i PATH="$PATH" OPENSSL_CONF=/dev/null openssl pkeyutl -verify -rawin -pubin \
+    -inkey "$anchor" -in release.sha256 -sigfile release.sha256.sig >/dev/null || fail
+sha256sum --strict --check --status release.sha256 || fail
+
+exec env -i PATH="$PATH" OPENSSL_CONF="$release/tls.cnf" \
+    LISTEN_PID="${LISTEN_PID:-}" LISTEN_FDS="${LISTEN_FDS:-}" \
+    python3 -I -S -B -c '
+import hashlib
+import pathlib
+import sys
+import types
+
+release, anchor, pin, *arguments = sys.argv[1:]
+manifest = pathlib.Path(release, "release.sha256").read_bytes()
+if hashlib.sha256(manifest).hexdigest() != pin:
+    raise SystemExit("Integrity check failed.")
+rows = [line.split("  ", 1) for line in manifest.decode("ascii").splitlines()]
+files = {name: digest for digest, name in rows}
+if len(rows) != 5 or set(files) != {"transport.py", "ad_ldap.py", "directory.py", "peer.py", "tls.cnf"}:
+    raise SystemExit("Invalid release manifest.")
+sources = {}
+for name, digest in files.items():
+    source = pathlib.Path(release, name).read_bytes()
+    if hashlib.sha256(source).hexdigest() != digest:
+        raise SystemExit("Integrity check failed.")
+    sources[name] = source
+sys.argv = ["peer.py", "--anchor", anchor, "--release", release, "--pin", pin, *arguments]
+for name in ("transport", "ad_ldap", "directory", "peer"):
+    path = str(pathlib.Path(release, name + ".py"))
+    module = types.ModuleType(name)
+    module.__file__ = path
+    sys.modules[name] = module
+    exec(compile(sources[name + ".py"], path, "exec"), module.__dict__)
+raise SystemExit(module.main())
+' "$release" "$anchor" "$pin" "$@"

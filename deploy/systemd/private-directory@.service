@@ -1,0 +1,18 @@
+[Unit]
+Description=On-demand Private Directory peer (%i)
+Requires=private-directory@%i.socket
+After=private-directory@%i.socket
+
+[Service]
+Type=simple
+User=private-directory
+Group=private-directory
+UMask=0077
+EnvironmentFile=/etc/private-directory/release.env
+ExecStart=/usr/local/libexec/private-directory-launch /opt/private-directory /etc/private-directory/root-public.pem ${RELEASE_PIN} serve --node /var/lib/private-directory/%i --policy /etc/private-directory/%i/policy.json --socket-activated
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/private-directory/%i
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
