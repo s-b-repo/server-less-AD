@@ -1,0 +1,4 @@
+# Swarm peers store every replica as AES-256-GCM ciphertext (see
+# swarm/README.md "Encryption and integrity"); the primitive comes from PyCA's
+# cryptography, which wraps the system OpenSSL.
+cryptography>=41,<50
