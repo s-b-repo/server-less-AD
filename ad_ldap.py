@@ -120,14 +120,12 @@ class ActiveDirectory:
                 empty_trust.mkdir()
                 trust.write_bytes(ca)
                 password.touch(mode=0o600)
-                # lgtm[py/clear-text-storage-sensitive-data] Best-effort code
-                # path: the secret is the already-validated bind credential,
-                # written 0600 into a freshly created, owner-only tempdir
-                # because ldapsearch -y cannot take the credential any other
-                # way (no env or stdin channel). Mode and dir are checked
-                # explicitly; the directory is removed with it. accepted risk:
-                # a fully compromised OS already implies compromise.
-                password.write_bytes(secret)
+                # accepted risk: ldapsearch -y has no env/stdin channel for the
+                # bind secret, so it lands in this freshly created, owner-only
+                # tempdir (0600) and is deleted with it. The secret here is the
+                # already-validated LDAPS bind credential; a fully compromised
+                # OS already implies compromise.
+                password.write_bytes(secret)  # codeql[py/clear-text-storage-sensitive-data]
                 environment = {
                     "PATH": "/usr/bin:/bin",
                     "LC_ALL": "C",
