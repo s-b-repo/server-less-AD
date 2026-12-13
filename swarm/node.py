@@ -1,7 +1,6 @@
 """Symmetric swarm peer with quorum sign-in and replicated directory mutations."""
 
 import base64
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import hmac
 import logging
@@ -13,13 +12,40 @@ import struct
 import subprocess
 import threading
 import time
-
-from directory import AUTH_FAILED, DENIED, IntegrityError, code_valid, identifier, require, totp
-from transport import listen_peer, peer_id, read_frame, tls_context, verify_connection, write_frame
+from concurrent.futures import ThreadPoolExecutor
 
 from swarm_model import (
-    MAX_HISTORY, QUORUM, SESSION_STEPS, STEP, BusyReplica, Vault, allows, apply, digest, hex_digest,
-    read_local, sign, verify,
+    MAX_HISTORY,
+    QUORUM,
+    SESSION_STEPS,
+    STEP,
+    BusyReplica,
+    Vault,
+    allows,
+    apply,
+    digest,
+    hex_digest,
+    read_local,
+    sign,
+    verify,
+)
+
+from directory import (
+    AUTH_FAILED,
+    DENIED,
+    IntegrityError,
+    code_valid,
+    identifier,
+    require,
+    totp,
+)
+from transport import (
+    listen_peer,
+    peer_id,
+    read_frame,
+    tls_context,
+    verify_connection,
+    write_frame,
 )
 
 LOGGER = logging.getLogger("private-swarm")

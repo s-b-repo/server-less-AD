@@ -2,7 +2,8 @@
 set -eu
 umask 077
 
-script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# CDPATH=; keeps an inherited CDPATH from making `cd` print the resolved path.
+script_dir=$(CDPATH=; cd -- "$(dirname -- "$0")" && pwd)
 work=$(realpath "$2")
 action=$1
 kernel=$(uname -r)

@@ -2,14 +2,11 @@
 
 import argparse
 import base64
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
 import getpass
 import hashlib
 import json
 import logging
 import os
-from pathlib import Path
 import secrets
 import ssl
 import subprocess
@@ -17,15 +14,36 @@ import sys
 import tempfile
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from ad_ldap import ActiveDirectory
 from directory import (
-    AUTH_FAILED, DENIED, Directory, Guard, IntegrityError, Policy, Store, identifier,
-    private_read, private_write, read_bounded, require, token_valid,
+    AUTH_FAILED,
+    DENIED,
+    Directory,
+    Guard,
+    IntegrityError,
+    Policy,
+    Store,
+    identifier,
+    private_read,
+    private_write,
+    read_bounded,
+    require,
+    token_valid,
 )
 from transport import (
-    activated_listener, connect_peer, listen_peer, peer_id, private_endpoint, read_frame, tls_context,
-    verify_connection, write_frame,
+    activated_listener,
+    connect_peer,
+    listen_peer,
+    peer_id,
+    private_endpoint,
+    read_frame,
+    tls_context,
+    verify_connection,
+    write_frame,
 )
 
 MAX_RESOURCE = 48 * 1024

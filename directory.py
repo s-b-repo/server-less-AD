@@ -5,7 +5,6 @@ import hashlib
 import hmac
 import json
 import os
-from pathlib import Path
 import re
 import secrets
 import sqlite3
@@ -13,6 +12,7 @@ import subprocess
 import tempfile
 import time
 from contextlib import closing, contextmanager
+from pathlib import Path
 
 from ad_ldap import DNS_NAME, SID, valid_dn
 from transport import peer_id, private_endpoint

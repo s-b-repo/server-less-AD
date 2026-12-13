@@ -6,7 +6,8 @@ if [ "$#" -ne 3 ]; then
     exit 2
 fi
 
-source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# CDPATH=; keeps an inherited CDPATH from making `cd` print the resolved path.
+source_dir=$(CDPATH=; cd -- "$(dirname -- "$0")" && pwd)
 compiler=$1
 openssl_sdk=$2
 output=$3

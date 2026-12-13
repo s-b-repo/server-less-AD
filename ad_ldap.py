@@ -4,13 +4,13 @@ import base64
 import hashlib
 import logging
 import os
-from pathlib import Path
 import re
 import shutil
 import stat
 import subprocess
 import tempfile
 import time
+from pathlib import Path
 
 LOGGER = logging.getLogger(__name__)
 SID = re.compile(r"S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+")

@@ -1,12 +1,10 @@
 """Trust configuration, signed proofs, and encrypted state for a private swarm."""
 
 import base64
-from contextlib import closing, contextmanager
 import hashlib
 import hmac
 import json
 import os
-from pathlib import Path
 import re
 import secrets
 import sqlite3
@@ -14,9 +12,11 @@ import stat
 import subprocess
 import tempfile
 import time
+from contextlib import closing, contextmanager
+from pathlib import Path
 
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from directory import IntegrityError, encode, identifier, private_write, require
 from transport import private_endpoint

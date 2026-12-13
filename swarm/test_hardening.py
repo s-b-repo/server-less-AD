@@ -1,10 +1,8 @@
 """Regression coverage for trust, delegated consent and local secret isolation."""
 
-from contextlib import closing
 import importlib.util
 import json
 import os
-from pathlib import Path
 import secrets
 import shutil
 import sqlite3
@@ -14,6 +12,8 @@ import sys
 import tempfile
 import threading
 import unittest
+from contextlib import closing
+from pathlib import Path
 from unittest.mock import patch
 
 from directory import IntegrityError

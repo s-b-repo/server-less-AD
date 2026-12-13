@@ -6,16 +6,26 @@ import getpass
 import json
 import logging
 import os
-from pathlib import Path
 import pwd
 import socket
 import subprocess
 import sys
+from pathlib import Path
+
+from swarm_model import (
+    Trust,
+    Vault,
+    digest,
+    install_replica,
+    make_peer,
+    read_local,
+    sign,
+    validate_directory,
+)
+from swarm_node import Node, local_uid
 
 from directory import IntegrityError, identifier, require
 from transport import read_frame, write_frame
-from swarm_model import Trust, Vault, digest, install_replica, make_peer, read_local, sign, validate_directory
-from swarm_node import Node, local_uid
 
 USER_COMMANDS = ("login", "logout", "get", "check", "manage")
 

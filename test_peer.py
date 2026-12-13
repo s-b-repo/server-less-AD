@@ -1,13 +1,9 @@
 """Regression checks for the password replacement, ACL and trust boundaries."""
 
 import base64
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
 import hashlib
 import json
 import os
-from pathlib import Path
-from types import SimpleNamespace
 import shutil
 import sqlite3
 import ssl
@@ -16,9 +12,27 @@ import sys
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from pathlib import Path
+from types import SimpleNamespace
 
-from ad_ldap import ACCOUNT_DISABLED, ACCOUNT_LOCKED, SMARTCARD_REQUIRED, eligible_groups
-from directory import AUTH_FAILED, DENIED, Directory, Guard, IntegrityError, Policy, Store, totp
+from ad_ldap import (
+    ACCOUNT_DISABLED,
+    ACCOUNT_LOCKED,
+    SMARTCARD_REQUIRED,
+    eligible_groups,
+)
+from directory import (
+    AUTH_FAILED,
+    DENIED,
+    Directory,
+    Guard,
+    IntegrityError,
+    Policy,
+    Store,
+    totp,
+)
 from peer import Peer, initialize
 from transport import peer_id, private_endpoint, tls_context, verify_connection
 
