@@ -10,6 +10,10 @@ A passwordless directory with per-resource access control and post-quantum trans
 
 The private directory can run independently of Windows. It provides a first-party CLI and an authorization protocol for enrolled services. Windows domain join and Kerberos require reachable domain controllers and an **internal** DNS domain. Windows interactive sign-in uses a strongly mapped smart card. Double-TOTP applies to the private directory's sign-in and access checks. The post-quantum TLS policy covers private-directory traffic. The native Windows services use their own protocol security. [Microsoft AD DS DNS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/dns-and-ad-ds) · [Windows authentication providers](https://learn.microsoft.com/en-us/windows/win32/secauthn/credential-providers-in-windows)
 
+> **Rust port**: [server-less-AD-rs](https://github.com/s-b-repo/server-less-AD-rs)
+> carries the same directory core (double-TOTP, ACLs, sealed state, ML-DSA-65
+> identity, hybrid TLS, worker pools) to Windows, Linux and macOS.
+
 ## Verification
 
 ```sh
