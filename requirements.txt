@@ -2,4 +2,4 @@
 # swarm/README.md "Encryption and integrity"); the primitive comes from PyCA's
 # cryptography, which wraps the system OpenSSL.
 # >=50: PYSEC-2026-3552 affects 49.0.0; 50.0.0 is the fixed release.
-cryptography>=50,<51
+cryptography>=51.0.1,<52
